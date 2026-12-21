@@ -1,0 +1,74 @@
+[
+  {
+    "name": "ComfyUI_Swwan",
+    "repository": "aining2022/ComfyUI_Swwan",
+    "commit": "789eff2faf2f24bdcf00a6a5959f04e634bf5ad2",
+    "version": null,
+    "url": "https://codeload.github.com/aining2022/ComfyUI_Swwan/zip/789eff2faf2f24bdcf00a6a5959f04e634bf5ad2",
+    "sha256": "e09519270ac1eab70b625a2382e10750101e3dd46aaf3043c1ccd830ee978c01",
+    "strip_root": true
+  },
+  {
+    "name": "public-aiorbust-nodes-pack",
+    "repository": "aiorbust-jy/public-aiorbust-nodes-pack",
+    "commit": "b28772bda9d0a33beeec5d97a5bc3067116ca218",
+    "version": null,
+    "url": "https://codeload.github.com/aiorbust-jy/public-aiorbust-nodes-pack/zip/b28772bda9d0a33beeec5d97a5bc3067116ca218",
+    "sha256": "e9de18114b0dd087250df1a51cd162aa69825af73f8fe158aae4babce4311f6f",
+    "strip_root": true
+  },
+  {
+    "name": "ComfyUI-Inpaint-CropAndStitch",
+    "repository": "lquesada/ComfyUI-Inpaint-CropAndStitch",
+    "commit": "6005efc02f7745649118edd89cdd084c2b9bd3ae",
+    "version": null,
+    "url": "https://codeload.github.com/lquesada/ComfyUI-Inpaint-CropAndStitch/zip/6005efc02f7745649118edd89cdd084c2b9bd3ae",
+    "sha256": "eb85ab14b454b66877d97b7c32462cda5f987a702baeb851fd2f82742cbc929b",
+    "strip_root": true
+  },
+  {
+    "name": "ComfyUI-KJNodes",
+    "repository": "kijai/ComfyUI-KJNodes",
+    "commit": null,
+    "version": "1.4.7",
+    "url": "https://cdn.comfy.org/kijai/comfyui-kjnodes/1.4.7/node.zip",
+    "sha256": "e4ea2f6008be3fdd8c5b1d0ccbb44b279a0cd18d2a69a236e21d8aa6c698eaaa",
+    "strip_root": false
+  },
+  {
+    "name": "ComfyUI-RvTools_v2",
+    "repository": "r-vage/ComfyUI-RvTools_v2",
+    "commit": "d3f7e8beb477dff6c0fac44b298ab74ac433d93e",
+    "version": null,
+    "url": "https://codeload.github.com/r-vage/ComfyUI-RvTools_v2/zip/d3f7e8beb477dff6c0fac44b298ab74ac433d93e",
+    "sha256": "ac92c92cf6454e850e6a2b5053d13962bc2936539f669b910c4a49edb875ecbd",
+    "strip_root": true
+  },
+  {
+    "name": "was-node-suite-comfyui",
+    "repository": "ltdrdata/was-node-suite-comfyui",
+    "commit": "afeee09ba44e713ec52a413ac6b105fd06b2d356",
+    "version": null,
+    "url": "https://codeload.github.com/ltdrdata/was-node-suite-comfyui/zip/afeee09ba44e713ec52a413ac6b105fd06b2d356",
+    "sha256": "aa0dae8a890babdb1a59a9bd1fda826be48723995c711e713efab478415b93aa",
+    "strip_root": true
+  },
+  {
+    "name": "rgthree-comfy",
+    "repository": "rgthree/rgthree-comfy",
+    "commit": "d7297b42f0fa78bec1c0411478f887423c249502",
+    "version": null,
+    "url": "https://codeload.github.com/rgthree/rgthree-comfy/zip/d7297b42f0fa78bec1c0411478f887423c249502",
+    "sha256": "5c2a782da18771c6bddcedfbaaa111daa85b649f903f3d9622db521201d431bb",
+    "strip_root": true
+  },
+  {
+    "name": "ComfyUI-Easy-Use",
+    "repository": "yolain/ComfyUI-Easy-Use",
+    "commit": "00c69fc8163478edfd25b12e758b561d66107054",
+    "version": null,
+    "url": "https://codeload.github.com/yolain/ComfyUI-Easy-Use/zip/00c69fc8163478edfd25b12e758b561d66107054",
+    "sha256": "d230be9cb87c86b2e6592b26897850d5f7756aa632adfc25620877653a16a506",
+    "strip_root": true
+  }
+]
