@@ -1,0 +1,80 @@
+name: Aiorbust Face Swap ZIT image validation
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      publish_candidate:
+        type: boolean
+        default: false
+        description: Publish the validated image to GHCR
+permissions:
+  contents: read
+  packages: write
+jobs:
+  linux-amd64:
+    runs-on: ${{ vars.BUILD_RUNNER || 'ubuntu-latest' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Verify workflow and transfer queue
+        run: |
+          python scripts/validate_project.py
+          python -m pip install aiohttp
+          python scripts/test_queue.py
+      - uses: docker/setup-buildx-action@v3
+      - name: Export browser preflight evidence
+        run: |
+          run="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA"
+          docker buildx build --platform linux/amd64 --target evidence --build-arg PREFLIGHT_RUN="$run" --output type=local,dest=outputs/evidence .
+          cat outputs/evidence/result.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: face-swap-preflight-${{ github.run_attempt }}
+          path: |
+            outputs/evidence/status
+            outputs/evidence/result.json
+            outputs/evidence/*-diff.json
+            outputs/evidence/*-browser.json
+          retention-days: 7
+      - name: Verify preflight and smoke-test runtime
+        run: |
+          run="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA"
+          python scripts/check_ci_result.py outputs/evidence "$run"
+          docker buildx build --platform linux/amd64 --build-arg PREFLIGHT_RUN="$run" --output type=docker,compression=gzip,force-compression=true -t face-swap:validation .
+          docker run --rm --entrypoint /opt/venv/bin/python face-swap:validation /usr/local/lib/face-swap-zit/require_runtime.py "$run"
+      - name: Publish zstd image
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_candidate
+        env:
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY_OWNER,,}/aiorbust-face-swap-zit-v2"
+          run="$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_SHA"
+          printf '%s' "$REGISTRY_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          mkdir -p outputs/image
+          docker buildx build --platform linux/amd64 --build-arg PREFLIGHT_RUN="$run" \
+            --output type=image,push=true,oci-mediatypes=true,compression=zstd,compression-level=10,force-compression=true \
+            --metadata-file outputs/image/metadata.json -t "$image:sha-$GITHUB_SHA" .
+          digest=$(jq -er '."containerimage.digest"' outputs/image/metadata.json)
+          docker buildx imagetools inspect --raw "$image@$digest" > outputs/image/index.json
+          platform="$digest"
+          if jq -e 'has("manifests")' outputs/image/index.json >/dev/null; then
+            platform=$(jq -er '.manifests[] | select(.platform.os=="linux" and .platform.architecture=="amd64") | .digest' outputs/image/index.json)
+          fi
+          docker buildx imagetools inspect --raw "$image@$platform" > outputs/image/linux-amd64.json
+          jq -e 'all(.layers[]; .mediaType == "application/vnd.oci.image.layer.v1.tar+zstd")' outputs/image/linux-amd64.json
+          jq -e '[.layers[].size] | {layers:length, compressed_bytes:add, largest:max}' outputs/image/linux-amd64.json >> "$GITHUB_STEP_SUMMARY"
+          python ci/check_registry_blobs.py "${image#ghcr.io/}" outputs/image/linux-amd64.json > outputs/image/registry-blob-probes.json
+          started=$SECONDS
+          docker pull --platform linux/amd64 "$image@$platform" 2>&1 | tee outputs/image/runner-pull.log
+          jq -n --argjson seconds "$((SECONDS-started))" '{runner_pull_seconds:$seconds}' > outputs/image/runner-pull.json
+          docker run --rm --entrypoint /opt/venv/bin/python "$image@$platform" /usr/local/lib/face-swap-zit/require_runtime.py "$run"
+          printf '%s\n' "$image@$platform" | tee outputs/image/runpod-image-reference.txt >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: github.event_name == 'workflow_dispatch' && inputs.publish_candidate
+        with:
+          name: face-swap-runpod-image
+          path: outputs/image/
